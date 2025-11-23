@@ -1,0 +1,10 @@
+{
+  "drinkType": "cold coffee",
+  "size": "medium",
+  "milk": "no milk",
+  "extras": [
+    "vanilla syrup",
+    "iced"
+  ],
+  "name": "Siddhartha"
+}

@@ -1,0 +1,10 @@
+{
+  "drinkType": "cappuccino",
+  "size": "large",
+  "milk": "almond",
+  "extras": [
+    "extra sugar",
+    "whipped cream"
+  ],
+  "name": "Santosh"
+}
