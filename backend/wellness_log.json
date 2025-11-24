@@ -1,0 +1,35 @@
+[
+  {
+    "timestamp": "2025-11-24T15:06:54.594159+00:00",
+    "mood": "Really good",
+    "energy": "High",
+    "stressors": "A lot of work",
+    "objectives": [
+      "Complete my task",
+      "Go for swimming"
+    ],
+    "summary": "Today, you're feeling really good with high energy, aiming to complete your task and go for a swim, despite some work stress."
+  },
+  {
+    "timestamp": "2025-11-24T15:11:44.451669+00:00",
+    "mood": "Depressed",
+    "energy": "Low",
+    "stressors": "Exams; feeling unprepared",
+    "objectives": [
+      "Drink five liters of water",
+      "Study hard for exams",
+      "Chill out with friends"
+    ],
+    "summary": "Today, you're feeling depressed with low energy due to exams and feeling unprepared, but you're aiming to drink water, study hard, and chill with friends."
+  },
+  {
+    "timestamp": "2025-11-24T15:15:04.876082+00:00",
+    "mood": "Totally depressed",
+    "energy": "Too low",
+    "stressors": "Exams; not prepared",
+    "objectives": [
+      "Hang out with friends"
+    ],
+    "summary": "Today, you're feeling totally depressed with very low energy due to ongoing exam stress and feeling unprepared, and your main intention is to hang out with friends."
+  }
+]
