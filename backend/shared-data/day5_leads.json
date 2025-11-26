@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2025-11-26T11:13:56.495987+00:00",
+    "name": "Joshone",
+    "company": "Mr. T Coffee Shop",
+    "email": "josho@gmail.com",
+    "role": "Head of Business",
+    "use_case": "Online payments and subscriptions",
+    "team_size": "Four",
+    "timeline": "Right now"
+  },
+  {
+    "timestamp": "2025-11-26T14:15:09.238776+00:00",
+    "name": "Tyson",
+    "company": "Crazy",
+    "email": "tyson@gmail.com",
+    "role": "Manager",
+    "use_case": "Organize digital payments and implement subscription plans for barbershop",
+    "team_size": "5",
+    "timeline": "Next few months"
+  }
+]

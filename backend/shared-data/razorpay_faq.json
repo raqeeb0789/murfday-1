@@ -1,0 +1,37 @@
+{
+  "company": "Razorpay",
+  "about": "Razorpay is an Indian fintech company offering payment gateway services, recurring payments, UPI, payment links, and business banking solutions.",
+  "products": [
+    "Payment Gateway",
+    "UPI & Payment Links",
+    "Subscriptions & Recurring Payments",
+    "RazorpayX Business Banking",
+    "Payroll & Payouts"
+  ],
+  "faq": [
+    {
+      "question": "What does Razorpay do?",
+      "answer": "Razorpay is a payment solution that allows businesses to accept and manage online payments via cards, UPI, netbanking, and wallets."
+    },
+    {
+      "question": "Who is Razorpay for?",
+      "answer": "Razorpay is ideal for startups, ecommerce stores, SaaS companies, freelancers, and enterprises needing digital payment solutions."
+    },
+    {
+      "question": "Do you have a free tier?",
+      "answer": "There is no fixed monthly fee. Razorpay charges per transaction, making it free to start."
+    },
+    {
+      "question": "What is the pricing?",
+      "answer": "Payment gateway charges are typically around 2% per successful transaction for domestic cards, UPI, and wallets. Settlements are made to bank accounts."
+    },
+    {
+      "question": "Do you support UPI payments?",
+      "answer": "Yes, Razorpay supports UPI with instant payments."
+    },
+    {
+      "question": "Do you offer recurring payments?",
+      "answer": "Yes, Razorpay Subscriptions allows automated recurring payments for SaaS and subscription businesses."
+    }
+  ]
+}
