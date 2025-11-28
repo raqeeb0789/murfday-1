@@ -1,0 +1,137 @@
+[
+  {
+    "id": "bread_whole_wheat",
+    "name": "Whole Wheat Bread",
+    "category": "Groceries",
+    "price": 40.0,
+    "unit": "loaf",
+    "brand": "Modern",
+    "tags": ["bread", "vegetarian"]
+  },
+  {
+    "id": "milk_1l",
+    "name": "Milk 1L",
+    "category": "Groceries",
+    "price": 65.0,
+    "unit": "pack",
+    "brand": "Amul",
+    "tags": ["dairy"]
+  },
+  {
+    "id": "eggs_6",
+    "name": "Eggs Pack of 6",
+    "category": "Groceries",
+    "price": 45.0,
+    "unit": "pack",
+    "brand": "Local",
+    "tags": ["eggs"]
+  },
+  {
+    "id": "peanut_butter_500g",
+    "name": "Peanut Butter 500g",
+    "category": "Groceries",
+    "price": 180.0,
+    "unit": "jar",
+    "brand": "Pintola",
+    "tags": ["vegan_possible", "protein"]
+  },
+  {
+    "id": "sandwich_bread_white",
+    "name": "Sandwich Bread",
+    "category": "Groceries",
+    "price": 35.0,
+    "unit": "loaf",
+    "brand": "Britannia",
+    "tags": ["bread"]
+  },
+  {
+    "id": "pasta_500g",
+    "name": "Pasta 500g",
+    "category": "Groceries",
+    "price": 90.0,
+    "unit": "pack",
+    "brand": "Barilla",
+    "tags": ["pasta", "veg"]
+  },
+  {
+    "id": "pasta_sauce",
+    "name": "Tomato Pasta Sauce",
+    "category": "Groceries",
+    "price": 120.0,
+    "unit": "jar",
+    "brand": "Del Monte",
+    "tags": ["sauce", "pasta"]
+  },
+  {
+    "id": "cheese_block_200g",
+    "name": "Cheese Block 200g",
+    "category": "Groceries",
+    "price": 110.0,
+    "unit": "block",
+    "brand": "Amul",
+    "tags": ["dairy", "cheese"]
+  },
+  {
+    "id": "chips_masala",
+    "name": "Masala Potato Chips",
+    "category": "Snacks",
+    "price": 30.0,
+    "unit": "pack",
+    "brand": "Lays",
+    "tags": ["snack", "chips"]
+  },
+  {
+    "id": "chocolate_bar",
+    "name": "Chocolate Bar",
+    "category": "Snacks",
+    "price": 50.0,
+    "unit": "bar",
+    "brand": "Cadbury",
+    "tags": ["snack", "sweet"]
+  },
+  {
+    "id": "ready_pizza_margherita",
+    "name": "Margherita Pizza",
+    "category": "Prepared",
+    "price": 250.0,
+    "unit": "pizza",
+    "brand": "Local Kitchen",
+    "tags": ["prepared", "veg"]
+  },
+  {
+    "id": "ready_veg_sandwich",
+    "name": "Veg Cheese Sandwich",
+    "category": "Prepared",
+    "price": 120.0,
+    "unit": "sandwich",
+    "brand": "Local Kitchen",
+    "tags": ["prepared", "veg"]
+  },
+  {
+    "id": "cola_750ml",
+    "name": "Cola 750ml",
+    "category": "Beverages",
+    "price": 45.0,
+    "unit": "bottle",
+    "brand": "Coke",
+    "tags": ["drink"]
+  },
+  {
+    "id": "juice_mixed_fruit",
+    "name": "Mixed Fruit Juice 1L",
+    "category": "Beverages",
+    "price": 110.0,
+    "unit": "pack",
+    "brand": "Tropicana",
+    "tags": ["drink", "juice"]
+  },
+  {
+    "id": "instant_noodles",
+    "name": "Instant Noodles Masala",
+    "category": "Snacks",
+    "price": 25.0,
+    "unit": "pack",
+    "brand": "Maggi",
+    "tags": ["noodles", "snack"]
+  }
+]
