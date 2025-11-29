@@ -33,7 +33,7 @@ export const ChatEntry = ({
     <li
       title={title}
       data-lk-message-origin={messageOrigin}
-      className={cn('group flex w-full flex-col gap-0.5', className)}
+      className={cn('group flex w-full flex-col gap-2', className)}
       {...props}
     >
       <header
@@ -42,7 +42,7 @@ export const ChatEntry = ({
           messageOrigin === 'local' ? 'flex-row-reverse' : 'text-left'
         )}
       >
-        {name && <strong>{name}</strong>}
+        {name && <strong className="fantasy-text text-accent">{name}</strong>}
         <span className="font-mono text-xs opacity-0 transition-opacity ease-linear group-hover:opacity-100">
           {hasBeenEdited && '*'}
           {time.toLocaleTimeString(locale, { timeStyle: 'short' })}
@@ -50,8 +50,10 @@ export const ChatEntry = ({
       </header>
       <span
         className={cn(
-          'max-w-4/5 rounded-[20px]',
-          messageOrigin === 'local' ? 'bg-muted ml-auto p-2' : 'mr-auto'
+          'max-w-4/5 rounded-xl border-2 p-3 leading-relaxed',
+          messageOrigin === 'local'
+            ? 'ml-auto border-accent/50 bg-accent/10 text-foreground'
+            : 'mr-auto border-accent bg-[#2a2016] text-foreground shadow-lg fantasy-glow fantasy-text'
         )}
       >
         {message}

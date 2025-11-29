@@ -123,8 +123,8 @@ export function TileLayout({ chatOpen }: TileLayoutProps) {
                     delay: animationDelay,
                   }}
                   className={cn(
-                    'bg-background aspect-square h-[90px] rounded-md border border-transparent transition-[border,drop-shadow]',
-                    chatOpen && 'border-input/50 drop-shadow-lg/10 delay-200'
+                    'bg-gradient-to-br from-[#2a2016] to-[#1a1410] aspect-square h-[90px] rounded-lg border-2 border-accent transition-all duration-300',
+                    chatOpen && 'fantasy-glow drop-shadow-lg delay-200'
                   )}
                 >
                   <BarVisualizer
@@ -136,9 +136,9 @@ export function TileLayout({ chatOpen }: TileLayoutProps) {
                   >
                     <span
                       className={cn([
-                        'bg-muted min-h-2.5 w-2.5 rounded-full',
-                        'origin-center transition-colors duration-250 ease-linear',
-                        'data-[lk-highlighted=true]:bg-foreground data-[lk-muted=true]:bg-muted',
+                        'bg-accent min-h-2.5 w-2.5 rounded-full',
+                        'origin-center transition-colors duration-250 ease-linear shadow-lg',
+                        'data-[lk-highlighted=true]:bg-yellow-300 data-[lk-highlighted=true]:shadow-lg data-[lk-highlighted=true]:shadow-accent/50 data-[lk-muted=true]:bg-muted-foreground',
                       ])}
                     />
                   </BarVisualizer>
@@ -225,7 +225,7 @@ export function TileLayout({ chatOpen }: TileLayoutProps) {
                     trackRef={cameraTrack || screenShareTrack}
                     width={(cameraTrack || screenShareTrack)?.publication.dimensions?.width ?? 0}
                     height={(cameraTrack || screenShareTrack)?.publication.dimensions?.height ?? 0}
-                    className="bg-muted aspect-square w-[90px] rounded-md object-cover"
+                    className="bg-gradient-to-br from-[#2a2016] to-[#1a1410] aspect-square w-[90px] rounded-lg object-cover border-2 border-accent"
                   />
                 </MotionContainer>
               )}

@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef, useCallback, useRef } from 'react';
-import { useAutoScroll } from '@/components/livekit/scroll-area/hooks/useAutoScroll';
+import { forwardRef, useCallback, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 interface ScrollAreaProps {
@@ -14,8 +13,19 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
   ref
 ) {
   const scrollContentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
-  useAutoScroll(scrollContentRef.current);
+  // Auto-scroll to bottom when content changes
+  useEffect(() => {
+    if (scrollContentRef.current) {
+      const timer = setTimeout(() => {
+        if (scrollContentRef.current) {
+          scrollContentRef.current.scrollTop = scrollContentRef.current.scrollHeight;
+        }
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [children]);
 
   const mergedRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -31,8 +41,13 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
   );
 
   return (
-    <div ref={mergedRef} className={cn('overflow-y-scroll scroll-smooth', className)}>
-      <div>{children}</div>
+    <div 
+      ref={mergedRef} 
+      className={cn('h-full w-full overflow-y-auto scroll-smooth bg-background', className)}
+    >
+      <div ref={contentRef} className="w-full">
+        {children}
+      </div>
     </div>
   );
 });
