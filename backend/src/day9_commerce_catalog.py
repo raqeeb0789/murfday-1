@@ -3,7 +3,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-# --- Product Catalog ---------------------------------------------------------
+import requests
+
+# --- Product Catalog (local seed) --------------------------------------------
+# --- Product Catalog (local seed with images for tshirts + hoodies only) -----
 
 PRODUCTS: List[Dict[str, Any]] = [
     {
@@ -15,6 +18,7 @@ PRODUCTS: List[Dict[str, Any]] = [
         "category": "mug",
         "color": "white",
         "size": None,
+        "image": None,   # no image for mugs
     },
     {
         "id": "mug-002",
@@ -25,6 +29,7 @@ PRODUCTS: List[Dict[str, Any]] = [
         "category": "mug",
         "color": "blue",
         "size": None,
+        "image": None,   # no image for mugs
     },
     {
         "id": "tee-001",
@@ -34,7 +39,8 @@ PRODUCTS: List[Dict[str, Any]] = [
         "currency": "INR",
         "category": "tshirt",
         "color": "black",
-        "size": None,  # size chosen at order time
+        "size": None,
+        "image": "https://images.unsplash.com/photo-1520975918318-3a4a62b5e2e5?w=800",
     },
     {
         "id": "tee-002",
@@ -45,6 +51,7 @@ PRODUCTS: List[Dict[str, Any]] = [
         "category": "tshirt",
         "color": "white",
         "size": None,
+        "image": "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800",
     },
     {
         "id": "hood-001",
@@ -55,6 +62,7 @@ PRODUCTS: List[Dict[str, Any]] = [
         "category": "hoodie",
         "color": "black",
         "size": None,
+        "image": "https://images.unsplash.com/photo-1536871003299-6b4b94a5b9d9?w=800",
     },
     {
         "id": "hood-002",
@@ -65,6 +73,7 @@ PRODUCTS: List[Dict[str, Any]] = [
         "category": "hoodie",
         "color": "blue",
         "size": None,
+        "image": "https://images.unsplash.com/photo-1520974735194-1f2f0adf8f4c?w=800",
     },
 ]
 
@@ -92,17 +101,82 @@ def _save_orders_to_disk() -> None:
 # Load orders once when the module is imported
 _load_orders_from_disk()
 
+# --- Helper: map DummyJSON product -> our schema -----------------------------
+
+DUMMYJSON_BASE = "https://dummyjson.com"
+
+
+def _map_dummyjson_product(p: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Map a dummyjson.com product into our product schema.
+
+    We prefix the id with 'dj-' so we don't collide with local IDs.
+    Prices are assumed to be in USD; we keep them as-is and set currency='USD'.
+    """
+    return {
+        "id": f"dj-{p.get('id')}",
+        "name": p.get("title"),
+        "description": p.get("description"),
+        "price": p.get("price"),
+        "currency": "USD",
+        "category": p.get("category", "misc"),
+        "color": None,  # dummyjson doesn't have color; LLM shouldn't rely on it
+        "size": None,
+        "image": p.get("thumbnail"),
+        "source": "dummyjson",
+    }
+
+
+def _fetch_dummyjson_products(
+    category: Optional[str],
+    search: Optional[str],
+    limit: int = 12,
+) -> List[Dict[str, Any]]:
+    """
+    Fetch products from dummyjson.com based on category/search.
+
+    If category is provided, we use /products/category/{category}.
+    Otherwise, we use /products/search?q={search or 'all'}.
+    """
+    results: List[Dict[str, Any]] = []
+    try:
+        if category:
+            url = f"{DUMMYJSON_BASE}/products/category/{category}"
+            resp = requests.get(url, timeout=5)
+            resp.raise_for_status()
+            data = resp.json()
+            products = data.get("products", [])
+        else:
+            q = search or "all"
+            url = f"{DUMMYJSON_BASE}/products/search"
+            resp = requests.get(url, params={"q": q, "limit": limit}, timeout=5)
+            resp.raise_for_status()
+            data = resp.json()
+            products = data.get("products", [])
+
+        for p in products[:limit]:
+            results.append(_map_dummyjson_product(p))
+    except Exception:
+        # If dummyjson is unreachable or errors, we just return an empty list
+        results = []
+
+    return results
+
 
 # --- Catalog API (ACP-ish merchant layer) ------------------------------------
 
+
 def list_products(filters: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """
-    Naive filtering by:
+    Flexible catalog lookup that mixes local seed products and remote DummyJSON.
+
+    Filters:
     - category: str
     - max_price: int
     - color: str
-    - size: str (we just include it in 'supported_sizes' in result, if needed)
+    - size: str (we just include it in 'requested_size' in result, if needed)
     - search: substring on name/description (case-insensitive)
+    - remote_first: bool (optional) – if True, prefer remote DummyJSON catalog.
     """
     if filters is None:
         filters = {}
@@ -112,9 +186,11 @@ def list_products(filters: Optional[Dict[str, Any]] = None) -> List[Dict[str, An
     color = filters.get("color")
     size = filters.get("size")
     search = filters.get("search")
+    remote_first = bool(filters.get("remote_first", False))
 
     results: List[Dict[str, Any]] = []
 
+    # --- 1) Local products ---------------------------------------------------
     for p in PRODUCTS:
         if category and p.get("category") != category:
             continue
@@ -127,13 +203,25 @@ def list_products(filters: Optional[Dict[str, Any]] = None) -> List[Dict[str, An
             if search.lower() not in haystack:
                 continue
 
-        # For this challenge we don't maintain inventory per size.
-        # We just echo back the chosen size later in the order.
         p_copy = dict(p)
         if size:
             p_copy["requested_size"] = size
 
         results.append(p_copy)
+
+    # --- 2) Remote DummyJSON products ----------------------------------------
+    # We fetch from remote if:
+    # - caller explicitly wants remote_first, OR
+    # - local results are empty and we have category/search filters.
+    should_fetch_remote = remote_first or (not results and (category or search))
+
+    if should_fetch_remote:
+        remote_products = _fetch_dummyjson_products(category=category, search=search)
+        for rp in remote_products:
+            # Apply max_price filter for remote products too
+            if max_price is not None and rp.get("price", 0) > max_price:
+                continue
+            results.append(rp)
 
     return results
 
@@ -142,6 +230,11 @@ def create_order(line_items: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
     line_items: [{ "product_id": "...", "quantity": 1, "size": "M", "color": "black" }, ...]
     Returns the created order dict.
+
+    This is an ACP-style "merchant layer" function:
+    - Takes line_items input
+    - Computes totals
+    - Persists to day9_orders.json
     """
     if not line_items:
         raise ValueError("line_items must not be empty")
@@ -156,7 +249,13 @@ def create_order(line_items: List[Dict[str, Any]]) -> Dict[str, Any]:
         chosen_size = li.get("size")
         chosen_color = li.get("color")
 
+        # Look up in local catalog first
         product = next((p for p in PRODUCTS if p["id"] == product_id), None)
+
+        # If not found locally, we don't try to refetch from dummyjson here.
+        # For remote items, you would typically carry the price + name
+        # through the line_items object itself. For this challenge, we assume
+        # orders use known local IDs.
         if not product:
             raise ValueError(f"Unknown product_id: {product_id}")
 
