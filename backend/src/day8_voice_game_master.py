@@ -7,13 +7,9 @@ from livekit.agents import (
     JobContext,
     WorkerOptions,
     cli,
-    JobProcess,
-    MetricsCollectedEvent,
-    metrics,
-    RoomInputOptions,
 )
 
-from livekit.plugins import deepgram, silero, google, noise_cancellation
+from livekit.plugins import deepgram, silero, google
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 from livekit.plugins.murf import TTS as MurfTTS
 
@@ -74,85 +70,49 @@ class GameMasterAgent(Agent):
     def __init__(self):
         super().__init__(instructions=GM_INSTRUCTIONS)
 
+    async def on_enter(self):
+        """
+        Called at the beginning of the session.
+        Similar to your food agent's on_enter.
+        """
+        await self.session.say(
+            "Welcome, traveler, to a world of dragons and magic. "
+            "I am your Game Master. "
+            "First, tell me your character's name and what kind of hero you want to be. "
+            "Are you a warrior, a mage, a rogue, or something else?",
+            allow_interruptions=True,
+        )
 
-def prewarm(proc: JobProcess):
-    """Prewarm VAD model for faster startup"""
-    try:
-        proc.userdata["vad"] = silero.VAD.load()
-        logger.info("✓ VAD model loaded successfully")
-    except Exception as e:
-        logger.error(f"Failed to load VAD model: {e}")
-        raise
-
+# ---------------------------------------------------------------------
+# ENTRYPOINT — MATCHES YOUR DAY 7 STYLE
+# ---------------------------------------------------------------------
 
 async def entrypoint(ctx: JobContext):
-    """Main entrypoint for the Game Master agent"""
-    
-    # Set up logging context
-    ctx.log_context_fields = {
-        "room": ctx.room.name,
-        "agent": "GameMaster",
-    }
-    
-    logger.info("🎮 Initializing Game Master Agent...")
+    await ctx.connect()
 
-    try:
-        # Initialize voice AI pipeline
-        session = AgentSession(
-            # Speech-to-text
-            stt=deepgram.STT(model="nova-3"),
-            # Language model
-            llm=google.LLM(model="gemini-2.5-flash"),
-            # Text-to-speech
-            tts=MurfTTS(
-                voice="en-US-matthew",
-                style="Storytelling",
-            ),
-            # Voice activity detection and turn detection
-            vad=ctx.proc.userdata.get("vad", silero.VAD.load()),
-            turn_detection=MultilingualModel(),
-            # Enable preemptive generation for better responsiveness
-            preemptive_generation=True,
-        )
+    # Same LiveKit plugin setup as your DAY 7 agent
+    stt = deepgram.STT()
+    llm = google.LLM(model="gemini-2.5-flash")
+    tts = MurfTTS()
+    vad = silero.VAD.load()
+    turn_detector = MultilingualModel()
 
-        # Setup metrics collection
-        usage_collector = metrics.UsageCollector()
+    session = AgentSession(
+        stt=stt,
+        llm=llm,
+        tts=tts,
+        vad=vad,
+        turn_detection=turn_detector,
+    )
 
-        @session.on("metrics_collected")
-        def _on_metrics_collected(ev: MetricsCollectedEvent):
-            metrics.log_metrics(ev.metrics)
-            usage_collector.collect(ev.metrics)
+    agent = GameMasterAgent()
 
-        async def log_usage():
-            summary = usage_collector.get_summary()
-            logger.info(f"Session Usage: {summary}")
-
-        ctx.add_shutdown_callback(log_usage)
-
-        logger.info("🎭 Starting Game Master session...")
-
-        # Start the agent session
-        await session.start(
-            agent=GameMasterAgent(),
-            room=ctx.room,
-            room_input_options=RoomInputOptions(
-                noise_cancellation=noise_cancellation.BVC(),
-            ),
-        )
-
-        # Connect to the room
-        await ctx.connect()
-        logger.info("✓ Game Master connected and ready!")
-
-    except Exception as e:
-        logger.error(f"✗ Failed to start Game Master: {e}", exc_info=True)
-        raise
-
+    await session.start(room=ctx.room, agent=agent)
 
 if __name__ == "__main__":
     cli.run_app(
         WorkerOptions(
             entrypoint_fnc=entrypoint,
-            prewarm_fnc=prewarm,
+            worker_name="day8-voice-game-master",
         )
     )
